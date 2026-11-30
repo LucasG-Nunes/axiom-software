@@ -1,4 +1,5 @@
 import Hero from "@/app/components/Hero";
+import LiveOps from "@/app/components/live-ops/LiveOps";
 import About from "@/app/components/About";
 import Problems from "@/app/components/Problems";
 import Cases from "@/app/components/Cases";
@@ -18,6 +19,7 @@ export default function Home() {
           className="pointer-events-none absolute inset-x-0 top-full h-40 bg-gradient-to-b from-black/70 to-transparent"
         />
         <Hero />
+        <LiveOps />
         <About />
         <Problems />
         <Cases />

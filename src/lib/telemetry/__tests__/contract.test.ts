@@ -64,7 +64,8 @@ describe("parseTelemetryEvent", () => {
   });
 
   it("descarta evento sem campo obrigatório", () => {
-    const { tokens_used: _omit, ...rest } = valid;
+    const rest: Partial<AgentTelemetryEvent> = { ...valid };
+    delete rest.tokens_used;
     expect(parseTelemetryEvent(rest)).toBeNull();
   });
 
