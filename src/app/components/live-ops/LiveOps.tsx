@@ -21,7 +21,9 @@ function ModeBadge({ stream }: { stream: AgentTelemetryStream }) {
       ? "offline · simulação local"
       : stream.connection === "disabled"
         ? `simulação determinística · seed 0x${stream.seed.toString(16)}`
-        : "simulação · conectando ao harness";
+        : stream.connection === "reconnecting"
+          ? "simulação · harness fora do ar, reconectando"
+          : "simulação · conectando ao harness";
   return (
     <p
       role="status"
@@ -88,7 +90,7 @@ export default function LiveOps() {
       data-paused={!inView}
       className="relative scroll-mt-8 border-t border-white/[0.06] bg-[#050505] bg-grid"
     >
-      <div className="mx-auto w-full max-w-7xl px-5 py-24 md:px-6 md:py-28">
+      <div className="mx-auto w-full max-w-7xl px-5 py-20 md:px-6 md:py-28">
         <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
             <p className="font-mono text-xs uppercase tracking-[0.3em] text-brand-cyan">Axiom Live Ops</p>
@@ -116,8 +118,8 @@ export default function LiveOps() {
           </div>
         </div>
 
-        <div className="mt-12 grid gap-4 lg:grid-cols-12">
-          <div className="grid gap-4 md:grid-cols-2 lg:col-span-8 lg:auto-rows-fr lg:grid-cols-3">
+        <div className="mt-10 grid gap-3 md:mt-12 md:gap-4 lg:grid-cols-12">
+          <div className="grid gap-3 md:grid-cols-2 md:gap-4 lg:col-span-8 lg:auto-rows-fr lg:grid-cols-3">
             <Room room={core} index={0} wide />
             {rest.map((room, i) => (
               <Room key={room.id} room={room} index={i + 1} />

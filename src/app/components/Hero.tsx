@@ -39,23 +39,23 @@ export default function Hero() {
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_60%_at_70%_45%,transparent_0%,#050505_85%)]" />
       </div>
 
-      <div className="mx-auto grid w-full max-w-7xl items-center gap-12 px-5 pb-14 pt-24 md:px-6 md:pb-20 md:pt-28 lg:grid-cols-12 lg:gap-10">
+      <div className="mx-auto grid w-full max-w-7xl items-center gap-10 px-5 pb-10 pt-20 md:px-6 md:pb-20 md:pt-28 lg:grid-cols-12 lg:gap-10">
         <div className="hero-enter lg:col-span-7">
-          <p style={{ ["--i" as string]: 0 }} className="font-mono text-xs uppercase tracking-[0.3em] text-brand-cyan">
+          <p style={{ ["--i" as string]: 0 }} className="font-mono text-[11px] uppercase tracking-[0.18em] text-brand-cyan md:text-xs md:tracking-[0.3em]">
             AXIOM · engenharia de software com IA
           </p>
           <h1
             id="hero-title"
             style={{ ["--i" as string]: 1 }}
-            className="mt-6 max-w-3xl font-display text-[clamp(2.4rem,5.6vw,4.75rem)] font-bold leading-[1.02] tracking-tight text-white"
+            className="mt-5 max-w-3xl font-display md:mt-6 text-[clamp(2.4rem,5.6vw,4.75rem)] font-bold leading-[1.02] tracking-tight text-white"
           >
             Agentes de IA que operam software em produção.
           </h1>
-          <p style={{ ["--i" as string]: 2 }} className="mt-6 max-w-xl text-base leading-relaxed text-zinc-300 md:text-lg">
+          <p style={{ ["--i" as string]: 2 }} className="mt-5 max-w-xl text-base md:mt-6 leading-relaxed text-zinc-300 md:text-lg">
             Construímos e rodamos nossos próprios produtos com a mesma engenharia que levamos para a
             sua empresa: agentes que automatizam a operação, cortam custo e são verificados a cada passo.
           </p>
-          <div style={{ ["--i" as string]: 3 }} className="mt-10 flex flex-wrap items-center gap-x-10 gap-y-6">
+          <div style={{ ["--i" as string]: 3 }} className="mt-8 flex flex-wrap items-center gap-x-10 gap-y-5 md:mt-10">
             <MagneticButton href="https://wa.me/5581994532077">Falar com o CTO</MagneticButton>
             <a
               href="#live-ops"
@@ -66,7 +66,7 @@ export default function Hero() {
           </div>
           <ul
             style={{ ["--i" as string]: 4 }}
-            className="mt-12 flex flex-wrap gap-x-6 gap-y-2 font-mono text-xs text-zinc-500"
+            className="mt-8 flex flex-wrap gap-x-6 gap-y-1.5 font-mono md:mt-12 text-xs text-zinc-500"
           >
             {FACTS.map((f) => (
               <li key={f} className="flex items-center gap-2">

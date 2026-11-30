@@ -14,7 +14,7 @@ const PRODUCTS = [
 function Fan() {
   const ys = [56, 160, 264];
   return (
-    <svg viewBox="0 0 520 320" className="hidden h-auto w-full md:block" role="img" aria-labelledby="constellation-title">
+    <svg viewBox="0 0 520 320" className="hidden h-auto w-full lg:block" role="img" aria-labelledby="constellation-title">
       <title id="constellation-title">AXIOM conectada a Kinetix, Norte Finanças e Arremate AI</title>
       <defs>
         <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse">
@@ -69,7 +69,7 @@ function Fan() {
 /** Celular: barramento horizontal curto, três nós em linha. */
 function Bus() {
   return (
-    <ul className="grid grid-cols-3 border-t border-white/10 md:hidden" aria-label="Produtos operados pela AXIOM">
+    <ul className="grid max-w-2xl grid-cols-3 border-t border-white/10 lg:hidden" aria-label="Produtos operados pela AXIOM">
       {PRODUCTS.map((p) => (
         <li key={p.name} className="relative pt-4 pr-2">
           <span aria-hidden className="absolute left-0 top-0 h-3 w-px bg-white/20" />
