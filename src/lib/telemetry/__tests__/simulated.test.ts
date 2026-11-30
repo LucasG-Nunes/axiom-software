@@ -146,6 +146,24 @@ describe("estado da sala (reducer)", () => {
     expect(state.tokens).toBe(1700);
   });
 
+  it("agente que troca de sala mantém o nome e sai da sala antiga", () => {
+    let state = officeFromSnapshot(createSimulatedSnapshot());
+    const e = { ...takeSimulated(1)[0].event, agent_id: "kinetix-coach", room: "arremate-ai" as const, status: "working" as const };
+    state = applyEvent(state, e);
+    expect(state.rooms.find((r) => r.id === "kinetix-fit")!.agents.some((a) => a.id === "kinetix-coach")).toBe(false);
+    expect(state.rooms.find((r) => r.id === "arremate-ai")!.agents.at(-1)).toMatchObject({ id: "kinetix-coach", name: "Rigel" });
+    expect(state.log[0].agent).toBe("Rigel");
+  });
+
+  it("evento idle atualiza o agente mas não vira linha no log", () => {
+    let state = officeFromSnapshot(createSimulatedSnapshot());
+    const e = { ...takeSimulated(1)[0].event, agent_id: "core-architect", room: "core-engineering" as const, status: "idle" as const };
+    state = applyEvent(state, e);
+    expect(state.log).toHaveLength(0);
+    expect(state.events).toBe(1);
+    expect(state.rooms[0].agents.find((a) => a.id === "core-architect")!.status).toBe("idle");
+  });
+
   it("agente desconhecido entra na sala do evento", () => {
     let state = officeFromSnapshot(createSimulatedSnapshot());
     const e = { ...takeSimulated(1)[0].event, agent_id: "growth-new-hire", room: "growth-ops" as const };

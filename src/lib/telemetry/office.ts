@@ -98,7 +98,9 @@ export function describeEvent(e: AgentTelemetryEvent): { text: string; tone: Log
  */
 export function applyEvent(state: OfficeState, e: AgentTelemetryEvent, maxLog = DEFAULT_MAX_LOG): OfficeState {
   const ui = toUiStatus(e.status);
-  let agentName = nameFromId(e.agent_id);
+  // O nome vem do snapshot; procura o agente em qualquer sala (ele pode ter trocado de sala).
+  const known = state.rooms.flatMap((r) => r.agents).find((a) => a.id === e.agent_id);
+  const agentName = known?.name ?? nameFromId(e.agent_id);
 
   const rooms = state.rooms.map((room) => {
     const idx = room.agents.findIndex((a) => a.id === e.agent_id);
@@ -106,11 +108,9 @@ export function applyEvent(state: OfficeState, e: AgentTelemetryEvent, maxLog = 
       // Agente que trocou de sala: sai da antiga.
       return idx === -1 ? room : { ...room, agents: room.agents.filter((a) => a.id !== e.agent_id) };
     }
-    const prev = idx === -1 ? null : room.agents[idx];
-    if (prev) agentName = prev.name;
     const next: OfficeAgent = {
       id: e.agent_id,
-      name: prev?.name ?? agentName,
+      name: agentName,
       role: e.agent_role,
       status: ui,
       task: e.task_title,
@@ -128,12 +128,17 @@ export function applyEvent(state: OfficeState, e: AgentTelemetryEvent, maxLog = 
   const dTokens = sameTask ? e.tokens_used - before.tokens : e.tokens_used;
   const dCost = sameTask ? Math.max(0, e.cost_usd - before.cost) : e.cost_usd;
 
+  // `idle` só atualiza o estado: "aguardando tarefa" não é atividade e encheria o log
+  // (o harness manda um evento por agente ao conectar).
   const { text, tone } = describeEvent(e);
-  const entry: LogEntry = { id: e.event_id, at: e.timestamp, room: e.room, agent: agentName, text, tone };
+  const log =
+    e.status === "idle"
+      ? state.log
+      : [{ id: e.event_id, at: e.timestamp, room: e.room, agent: agentName, text, tone } satisfies LogEntry, ...state.log].slice(0, Math.max(1, maxLog));
 
   return {
     rooms,
-    log: [entry, ...state.log].slice(0, Math.max(1, maxLog)),
+    log,
     events: state.events + 1,
     tokens: state.tokens + dTokens,
     costUsd: state.costUsd + dCost,

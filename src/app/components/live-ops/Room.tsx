@@ -43,7 +43,9 @@ function Agent({ agent }: { agent: OfficeAgent }) {
         <div className="flex items-baseline justify-between gap-2">
           <p className="truncate text-sm text-white">
             {agent.name}
-            <span className="ml-2 font-mono text-[11px] text-zinc-500">{agent.role}</span>
+            {agent.role.toLowerCase() !== agent.name.toLowerCase() && (
+              <span className="ml-2 font-mono text-[11px] text-zinc-500">{agent.role}</span>
+            )}
           </p>
           <span className="shrink-0 font-mono text-[11px]" style={{ color }}>
             {agent.status}
