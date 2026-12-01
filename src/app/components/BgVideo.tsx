@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { usePrefersReducedMotion } from "@/lib/useMediaQuery";
 
 /**
  * Vídeo de fundo em loop que só decodifica enquanto está de fato visível.
@@ -27,11 +28,14 @@ export default function BgVideo({
   const ref = useRef<HTMLVideoElement>(null);
   const visible = useRef(priority);
   const covered = useRef(hidden);
+  // Reduced motion: o vídeo fica parado no primeiro frame (sem loop automático).
+  const reduce = usePrefersReducedMotion();
+  const still = useRef(reduce);
 
   const sync = () => {
     const v = ref.current;
     if (!v) return;
-    if (visible.current && !covered.current) {
+    if (visible.current && !covered.current && !still.current) {
       if (v.paused) v.play().catch(() => {});
     } else if (!v.paused) v.pause();
   };
@@ -50,14 +54,15 @@ export default function BgVideo({
 
   useEffect(() => {
     covered.current = hidden;
+    still.current = reduce;
     sync();
-  }, [hidden]);
+  }, [hidden, reduce]);
 
   return (
     <video
       ref={ref}
       src={src}
-      autoPlay={priority}
+      autoPlay={priority && !reduce}
       loop
       muted
       playsInline

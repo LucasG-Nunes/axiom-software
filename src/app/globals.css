@@ -1,13 +1,78 @@
 @import "tailwindcss";
 
+/*
+  ── Design dials (upgrade interativo) ────────────────────────────────────────────
+  DESIGN_VARIANCE = 3   grade precisa e simétrica; a surpresa fica no conteúdo ao vivo
+  MOTION_INTENSITY = 4  micro-transições + 1 momento (wireframe → reveal do Live Ops);
+                        fundo do hero anima só no desktop sem reduced motion
+  VISUAL_DENSITY = 2    muito respiro, poucos elementos por tela
+
+  Locks de consistência
+  - Cores: fundo #050505, linhas brancas a 6–10%, texto #ededed / zinc-400.
+    Ciano #00d2ff = AXIOM e "working"; âmbar #f5b544 = "verifying"; zinc-500 = "idle".
+    Marcas só em marcadores pequenos: Kinetix #ccff00, Norte #10b981,
+    Arremate #d4af37, Growth #fb923c.
+  - Tipo: Space Grotesk (títulos), Inter (texto), mono do sistema (telemetria).
+  - Forma: molduras retas de 1px com marcas de canto; só o CTA principal é pílula.
+  - Movimento: tokens do transitions.dev abaixo; nada ligado ao scroll nas seções novas;
+    tudo com fallback em prefers-reduced-motion.
+*/
+
 @theme inline {
   --color-brand-bg: #050505;
   --color-brand-surface: #111111;
   --color-brand-border: #222222;
   --color-brand-cyan: #00d2ff;
   --color-brand-green: #00ffaa;
+  --color-status-working: #00d2ff;
+  --color-status-verifying: #f5b544;
+  --color-status-idle: #71717a;
+  --color-mark-core: #00d2ff;
+  --color-mark-kinetix: #ccff00;
+  --color-mark-norte: #10b981;
+  --color-mark-arremate: #d4af37;
+  --color-mark-growth: #fb923c;
   --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", Consolas, "Liberation Mono", monospace;
+}
+
+/* Tokens de movimento (transitions.dev) + os das transições usadas no Live Ops */
+:root {
+  --duration-stagger: 40ms;
+  --duration-micro: 80ms;
+  --duration-quick: 150ms;
+  --duration-fast: 250ms;
+  --duration-slow: 400ms;
+  --duration-very-slow: 500ms;
+  --ease-smooth-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --distance-medium: 12px;
+  --blur-small: 2px;
+  --blur-medium: 3px;
+
+  /* Thinking states (shimmer da tarefa em andamento) */
+  --think-swap: 150ms;
+  --think-distance: 8px;
+  --think-blur: 2px;
+  --think-shimmer: 2000ms;
+  --think-highlight: #ffffff;
+  --think-ease: ease-in-out;
+  /* Streaming text (linha nova do log) */
+  --stream-gap: 40ms;
+  --stream-fade: 350ms;
+  --stream-blur: 1px;
+  --stream-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Number subtle change (contadores) */
+  --subtle-dur: 455ms;
+  --subtle-distance: 0.14em;
+  --subtle-blur: 0.042em;
+  --subtle-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Skeleton reveal (wireframe → conteúdo) */
+  --reveal-dur: 400ms;
+  --reveal-blur: 2px;
+  --reveal-ease: ease-in-out;
+  --pulse-dur: 1400ms;
+  --pulse-min: 0.45;
 }
 
 html {
@@ -68,8 +133,319 @@ body {
   }
 }
 
+/*
+  Rede de segurança para prefers-reduced-motion: qualquer animação/transição CSS vai direto
+  ao estado final e roda uma vez só (loops infinitos não piscam). As regras específicas de
+  cada componente (mais abaixo) escondem o que não faz sentido parado. Canvas (ShapeGrid),
+  Framer Motion e vídeos são tratados em JS.
+*/
 @media (prefers-reduced-motion: reduce) {
-  * {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Em @layer components: os utilitários do Tailwind (absolute, truncate...) vencem estas regras. */
+@layer components {
+/* ── Hero: entrada única no load (texts reveal) ─────────────────────────────── */
+.hero-enter > * {
+  animation: hero-rise var(--duration-very-slow) var(--ease-smooth-out) both;
+  animation-delay: calc(120ms + var(--i, 0) * var(--duration-micro));
+}
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--distance-medium));
+    filter: blur(var(--blur-medium));
+  }
+}
+
+/* Moldura técnica: marcas nos 4 cantos, 1px */
+.frame-ticks {
+  position: relative;
+}
+.frame-ticks::before,
+.frame-ticks::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--tick, rgba(255, 255, 255, 0.35)), var(--tick, rgba(255, 255, 255, 0.35))) top left / 10px 1px,
+    linear-gradient(var(--tick, rgba(255, 255, 255, 0.35)), var(--tick, rgba(255, 255, 255, 0.35))) top left / 1px 10px,
+    linear-gradient(var(--tick, rgba(255, 255, 255, 0.35)), var(--tick, rgba(255, 255, 255, 0.35))) bottom right / 10px 1px,
+    linear-gradient(var(--tick, rgba(255, 255, 255, 0.35)), var(--tick, rgba(255, 255, 255, 0.35))) bottom right / 1px 10px;
+  background-repeat: no-repeat;
+}
+.frame-ticks::after {
+  transform: scale(-1, 1);
+}
+
+/* Linhas da constelação de marcas: pulsos correndo do núcleo até cada produto */
+.link-pulse {
+  stroke-dasharray: 0.08 0.92;
+  stroke-dashoffset: 1;
+  animation: link-pulse 3.2s linear infinite;
+  animation-delay: var(--d, 0s);
+}
+@keyframes link-pulse {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* ── Live Ops ───────────────────────────────────────────────────────────────── */
+
+/* Pausa tudo que anima quando a seção sai da tela ou a aba fica oculta */
+[data-paused="true"] *,
+[data-paused="true"] *::before {
+  animation-play-state: paused !important;
+}
+
+/* Wireframe: o contorno de cada sala é desenhado (stroke-dashoffset de 1 → 0) */
+.wire-rect {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 900ms var(--ease-smooth-out), opacity var(--reveal-dur) var(--reveal-ease);
+  transition-delay: calc(var(--i, 0) * var(--duration-micro));
+}
+[data-phase="wire"] .wire-rect,
+[data-phase="live"] .wire-rect {
+  stroke-dashoffset: 0;
+}
+[data-phase="live"] .wire-rect {
+  opacity: 0;
+}
+.room-frame {
+  border-color: transparent;
+  transition: border-color var(--reveal-dur) var(--reveal-ease);
+  transition-delay: calc(300ms + var(--i, 0) * var(--duration-micro));
+}
+[data-phase="live"] .room-frame {
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+/* Skeleton loader and reveal (transitions.dev #14), aplicado por sala */
+.t-skel {
+  position: relative;
+}
+.t-skel-skeleton {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  opacity: 1;
+  filter: blur(0);
+  transition:
+    opacity var(--reveal-dur) var(--reveal-ease),
+    filter var(--reveal-dur) var(--reveal-ease);
+  transition-delay: calc(var(--i, 0) * var(--duration-micro));
+}
+.t-skel-content {
+  position: relative;
+  z-index: 2;
+  opacity: 0;
+  filter: blur(var(--reveal-blur));
+  transition:
+    opacity var(--reveal-dur) var(--reveal-ease),
+    filter var(--reveal-dur) var(--reveal-ease);
+  transition-delay: calc(var(--i, 0) * var(--duration-micro));
+}
+[data-phase="live"] .t-skel-skeleton {
+  opacity: 0;
+  filter: blur(var(--reveal-blur));
+}
+[data-phase="live"] .t-skel-content {
+  opacity: 1;
+  filter: blur(0);
+}
+.t-skel-skeleton > * {
+  animation: t-skel-pulse var(--pulse-dur) ease-in-out infinite;
+}
+[data-phase="live"] .t-skel-skeleton > * {
+  animation: none;
+}
+@keyframes t-skel-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: var(--pulse-min);
+  }
+}
+
+/* Thinking states (transitions.dev #28): shimmer + troca da tarefa */
+.t-think-text {
+  position: relative;
+  display: block;
+  animation: t-think-in var(--think-swap) var(--think-ease) both;
+}
+@keyframes t-think-in {
+  from {
+    transform: translateY(var(--think-distance));
+    filter: blur(var(--think-blur));
+    opacity: 0;
+  }
+}
+.t-think-text[data-shimmer="true"]::before {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+  background-image: linear-gradient(90deg, transparent 0%, transparent 40%, var(--think-highlight) 50%, transparent 60%, transparent 100%);
+  background-size: 400% 100%;
+  background-repeat: no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  animation: t-think-shimmer var(--think-shimmer) linear infinite;
+}
+@keyframes t-think-shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: 0% 0;
+  }
+}
+
+/* Streaming text (transitions.dev #30): palavras da linha nova resolvem uma a uma */
+.t-stream-w {
+  display: inline-block;
+  animation: t-stream-in var(--stream-fade) var(--stream-ease) both;
+  animation-delay: calc(var(--w, 0) * var(--stream-gap));
+}
+@keyframes t-stream-in {
+  from {
+    opacity: 0;
+    filter: blur(var(--stream-blur));
+  }
+}
+
+/* Number subtle change (transitions.dev #36) */
+.t-subtle-number {
+  display: inline-flex;
+  align-items: baseline;
+  font-variant-numeric: tabular-nums;
+}
+.t-subtle-slot {
+  position: relative;
+  display: inline-block;
+}
+.t-subtle-new {
+  display: inline-block;
+}
+.t-subtle-old {
+  position: absolute;
+  inset: 0;
+  text-align: center;
+  pointer-events: none;
+}
+.t-subtle-number.is-animating .t-subtle-new {
+  animation: t-subtle-in var(--subtle-dur) var(--subtle-ease) both;
+}
+.t-subtle-number.is-animating .t-subtle-old {
+  animation: t-subtle-out var(--subtle-dur) var(--subtle-ease) both;
+}
+@keyframes t-subtle-in {
+  from {
+    transform: translateY(calc(var(--subtle-distance) * var(--subtle-dir, 1)));
+    opacity: 0;
+    filter: blur(var(--subtle-blur));
+  }
+}
+@keyframes t-subtle-out {
+  to {
+    transform: translateY(calc(var(--subtle-distance) * var(--subtle-dir, 1) * -1));
+    opacity: 0;
+    filter: blur(var(--subtle-blur));
+  }
+}
+
+/* Indicador de status do agente */
+.agent-dot[data-status="working"]::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 9999px;
+  border: 1px solid currentColor;
+  animation: agent-ping 1.8s var(--ease-smooth-out) infinite;
+}
+@keyframes agent-ping {
+  from {
+    transform: scale(0.6);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+/* Celular: sem shimmer contínuo (pintura por frame) e sem pulsos nas linhas */
+@media (max-width: 767px) {
+  .t-think-text[data-shimmer="true"]::before {
+    display: none;
+  }
+  .link-pulse {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-enter > * {
+    animation: none !important;
+  }
+  .link-pulse {
+    display: none;
+  }
+  .wire-rect {
+    display: none;
+  }
+  .room-frame {
+    transition: none !important;
+    border-color: rgba(255, 255, 255, 0.08);
+  }
+  .t-skel-skeleton {
+    display: none;
+  }
+  .t-skel-content {
+    transition: none !important;
+    opacity: 1 !important;
+    filter: none !important;
+  }
+  .t-think-text {
+    animation: none !important;
+    transform: none !important;
+    filter: none !important;
+  }
+  .t-think-text::before {
+    display: none !important;
+  }
+  .t-stream-w {
+    animation: none !important;
+    filter: none !important;
+    opacity: 1 !important;
+  }
+  .t-subtle-number .t-subtle-new {
+    animation: none !important;
+  }
+  .t-subtle-number .t-subtle-old {
+    display: none;
+  }
+  .agent-dot::after {
+    display: none;
+  }
+}
 }

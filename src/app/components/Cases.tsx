@@ -5,7 +5,7 @@ import { motion, useMotionValueEvent, useScroll, useTransform, type MotionValue 
 import BgVideo from "./BgVideo";
 import DataStreamTicker from "./DataStreamTicker";
 import GlassCard from "./GlassCard";
-import { useMediaQuery } from "@/lib/useMediaQuery";
+import { useMediaQuery, usePrefersReducedMotion } from "@/lib/useMediaQuery";
 
 type CaseId = "cnj" | "sicredi";
 
@@ -155,12 +155,14 @@ function HudCard({
 
 export default function Cases() {
   const ref = useRef<HTMLElement>(null);
-  const pinned = useMediaQuery("(min-width: 1024px)");
+  // Reduced motion: sem pin de 300vh nem revelação ligada ao scroll; cards no fluxo normal.
+  const reduce = usePrefersReducedMotion();
+  const pinned = useMediaQuery("(min-width: 1024px)") && !reduce;
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
   const [hovered, setHovered] = useState<CaseId | null>(null);
 
   return (
-    <section ref={ref} aria-label="Experiências e soluções" className="relative overflow-clip lg:h-[300vh]">
+    <section ref={ref} aria-label="Experiências e soluções" className={`relative overflow-clip ${pinned ? "lg:h-[300vh]" : ""}`}>
       {/* vídeo colado na altura da tela (sticky): encaixa certo em celulares */}
       <div className="absolute inset-0">
         <div className="sticky top-0 h-svh">
@@ -173,7 +175,7 @@ export default function Cases() {
       <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-[#050505] to-transparent" />
 
       {/* Comando Central: no desktop a seção trava (pin) e o scroll revela os cards */}
-      <div className="relative mx-auto flex w-full max-w-7xl flex-col justify-center px-5 py-28 md:px-6 lg:sticky lg:top-0 lg:h-screen lg:py-0">
+      <div className={`relative mx-auto flex w-full max-w-7xl flex-col justify-center px-5 py-28 md:px-6 ${pinned ? "lg:sticky lg:top-0 lg:h-screen lg:py-0" : ""}`}>
         <p className="mb-3 font-display text-xs uppercase tracking-[0.4em] text-brand-cyan">Track Record</p>
         <h2 className="mb-8 font-display text-4xl font-bold leading-none tracking-tighter text-white md:text-6xl lg:mb-6 lg:text-6xl">
           Experiências e Soluções

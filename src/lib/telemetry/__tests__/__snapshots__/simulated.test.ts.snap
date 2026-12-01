@@ -1,0 +1,27 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`stream simulado determinístico > fixa os primeiros eventos da seed padrão (regressão) 1`] = `
+[
+  {
+    "agent_id": "kinetix-coach",
+    "delayMs": 972,
+    "event_id": "94cdf92f-f6e6-4a30-833e-42b84d7b61ac",
+    "status": "working",
+    "step": 1,
+  },
+  {
+    "agent_id": "arremate-scout",
+    "delayMs": 970,
+    "event_id": "82639e7e-01cc-4cd1-9194-d9fca348375a",
+    "status": "completed",
+    "step": 2,
+  },
+  {
+    "agent_id": "kinetix-analyst",
+    "delayMs": 2281,
+    "event_id": "9eef0800-7f87-4318-af43-4a73d16e8fb8",
+    "status": "verifying",
+    "step": 2,
+  },
+]
+`;
