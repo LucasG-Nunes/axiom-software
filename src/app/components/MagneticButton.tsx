@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 import { motion, useMotionValue, useSpring } from "framer-motion";
+import { usePrefersReducedMotion } from "@/lib/useMediaQuery";
 
 export default function MagneticButton({
   href,
@@ -13,12 +14,15 @@ export default function MagneticButton({
   strength?: number;
 }) {
   const area = useRef<HTMLDivElement>(null);
+  // Reduced motion: o botão fica parado (sem atração magnética).
+  const reduce = usePrefersReducedMotion();
   const x = useMotionValue(0);
   const y = useMotionValue(0);
   const sx = useSpring(x, { stiffness: 220, damping: 16, mass: 0.4 });
   const sy = useSpring(y, { stiffness: 220, damping: 16, mass: 0.4 });
 
   const onMove = (e: React.PointerEvent) => {
+    if (reduce) return;
     const r = area.current!.getBoundingClientRect();
     x.set((e.clientX - (r.left + r.width / 2)) * strength);
     y.set((e.clientY - (r.top + r.height / 2)) * strength);
@@ -44,7 +48,7 @@ export default function MagneticButton({
         className="group relative inline-flex items-center gap-3 rounded-full border border-brand-cyan/60 bg-brand-cyan/10 px-8 py-4 font-display text-sm font-medium uppercase tracking-widest text-white shadow-[0_0_40px_-8px_rgba(0,210,255,0.6)] backdrop-blur transition-colors hover:bg-brand-cyan hover:text-black"
       >
         {children}
-        <span aria-hidden className="transition-transform group-hover:translate-x-1">→</span>
+        <span aria-hidden className="transition-transform group-hover:translate-x-1 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0">→</span>
       </motion.a>
     </div>
   );

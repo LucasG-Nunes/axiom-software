@@ -53,6 +53,10 @@ export default function LiveOps() {
   const ref = useRef<HTMLElement>(null);
   const [inView, setInView] = useState(false);
   const [phase, setPhase] = useState<Phase>("idle");
+  // Pausa manual do feed (WCAG 2.2.2: conteúdo que se atualiza sozinho precisa de pausa).
+  // Congela a tela num instantâneo; vale para a simulação e para o harness ao vivo.
+  const [frozen, setFrozen] = useState<AgentTelemetryStream | null>(null);
+  const held = frozen !== null;
 
   // Visibilidade da seção: dispara o wireframe → reveal uma vez e pausa a simulação
   // (e as animações CSS) quando ela sai da tela. Nada de listener de scroll.
@@ -78,7 +82,8 @@ export default function LiveOps() {
     return () => window.clearTimeout(t);
   }, [phase]);
 
-  const stream = useAgentTelemetryStream(undefined, { paused: !inView, maxLog: 30 });
+  const current = useAgentTelemetryStream(undefined, { paused: !inView || held, maxLog: 30 });
+  const stream = frozen ?? current;
   const [core, ...rest] = stream.rooms;
 
   return (
@@ -87,7 +92,7 @@ export default function LiveOps() {
       id="live-ops"
       aria-labelledby="live-ops-title"
       data-phase={phase}
-      data-paused={!inView}
+      data-paused={!inView || held}
       className="relative scroll-mt-8 border-t border-white/[0.06] bg-[#050505] bg-grid"
     >
       <div className="mx-auto w-full max-w-7xl px-5 py-20 md:px-6 md:py-28">
@@ -133,7 +138,14 @@ export default function LiveOps() {
           >
             <header className="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.2em] text-zinc-300">
               <span>activity.log</span>
-              <span className="text-zinc-500 normal-case tracking-normal">{stream.log.length}/30 linhas</span>
+              <button
+                type="button"
+                onClick={() => setFrozen((f) => (f ? null : current))}
+                className="-my-3 -mr-3 inline-flex min-h-11 items-center gap-2 px-3 normal-case tracking-normal text-zinc-400 transition-colors hover:text-white focus-visible:outline focus-visible:outline-1 focus-visible:outline-brand-cyan"
+              >
+                <span aria-hidden>{held ? "▶" : "❚❚"}</span>
+                {held ? "retomar atualizações" : "pausar atualizações"}
+              </button>
             </header>
             {/* O log ocupa o espaço que sobra: quem dita a altura da linha é a planta das salas */}
             <div className="relative mt-4 min-h-[15rem] flex-1">

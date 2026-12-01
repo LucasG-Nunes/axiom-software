@@ -16,3 +16,11 @@ export function useMediaQuery(query: string, serverValue = true) {
     () => serverValue,
   );
 }
+
+/**
+ * prefers-reduced-motion do sistema. No servidor/hidratação vale `serverValue`
+ * (false: o HTML sai com o layout normal e o cliente ajusta logo após hidratar).
+ */
+export function usePrefersReducedMotion(serverValue = false) {
+  return useMediaQuery("(prefers-reduced-motion: reduce)", serverValue);
+}

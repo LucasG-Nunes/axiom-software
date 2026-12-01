@@ -133,8 +133,21 @@ body {
   }
 }
 
+/*
+  Rede de segurança para prefers-reduced-motion: qualquer animação/transição CSS vai direto
+  ao estado final e roda uma vez só (loops infinitos não piscam). As regras específicas de
+  cada componente (mais abaixo) escondem o que não faz sentido parado. Canvas (ShapeGrid),
+  Framer Motion e vídeos são tratados em JS.
+*/
 @media (prefers-reduced-motion: reduce) {
-  * {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
     scroll-behavior: auto !important;
   }
 }

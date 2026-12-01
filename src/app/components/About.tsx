@@ -5,6 +5,7 @@ import { motion, useMotionValue, useScroll, useSpring, useTransform } from "fram
 import BgVideo from "./BgVideo";
 import GlassCard from "./GlassCard";
 import ScrambleText from "./ScrambleText";
+import { usePrefersReducedMotion } from "@/lib/useMediaQuery";
 
 // Entrada única; opacity e clip-path rodam via WAAPI (compositor), x via transform.
 const maskIn = {
@@ -15,6 +16,12 @@ const maskIn = {
     opacity: 1,
     transition: { duration: 1, ease: [0.22, 1, 0.36, 1] as const },
   },
+};
+
+/** Versão para prefers-reduced-motion: só opacidade, sem deslize nem máscara. */
+const fadeIn = {
+  hidden: { opacity: 0 },
+  show: { opacity: 1, transition: { duration: 0.4 } },
 };
 
 const FACTS = [
@@ -34,6 +41,9 @@ export default function About() {
   const torch = useRef<HTMLDivElement>(null);
   const frame = useRef(0);
   const torchPos = useRef<{ x: number; y: number } | null>(null);
+  // Reduced motion: sem blur/zoom ligados ao scroll, sem tilt e sem a máscara deslizante.
+  const reduce = usePrefersReducedMotion();
+  const reveal = reduce ? fadeIn : maskIn;
 
   // Blur-to-Clear: zoom 1.1 + blur pesado → nítido conforme o scroll avança.
   // Ao terminar, o filtro vira "none" (blur(0px) ainda manteria o passe de filtro ativo).
@@ -61,8 +71,9 @@ export default function About() {
     torchPos.current = { x: e.clientX - sr.left, y: e.clientY - sr.top };
     if (!frame.current) frame.current = requestAnimationFrame(paintTorch);
 
+    // A lanterna segue o cursor (resposta direta, não animação); o tilt 3D não.
     const c = card.current;
-    if (!c) return;
+    if (!c || reduce) return;
     const r = c.getBoundingClientRect();
     const px = (e.clientX - r.left) / r.width - 0.5;
     const py = (e.clientY - r.top) / r.height - 0.5;
@@ -87,7 +98,9 @@ export default function About() {
       {/* O vídeo fica "colado" (sticky) na altura da tela: encaixa em celulares mesmo com a seção alta */}
       <div className="absolute inset-0">
         <motion.div
-          style={{ filter: blur, scale: zoom }}
+          // Valores fixos (não `undefined`): o Framer não limpa o estilo inline já aplicado
+          // quando a preferência só é lida depois da hidratação.
+          style={reduce ? { filter: "none", scale: 1 } : { filter: blur, scale: zoom }}
           className="sticky top-0 h-svh will-change-[transform,filter]"
         >
           <BgVideo src="/assets/videos/quem_somos_animation.mp4" className="h-full w-full object-cover" />
@@ -137,19 +150,19 @@ export default function About() {
               whileInView="show"
               viewport={{ once: true, margin: "-15%" }}
             >
-              <motion.p variants={maskIn} className="mb-6 font-display text-xs uppercase tracking-[0.4em] text-brand-cyan">
+              <motion.p variants={reveal} className="mb-6 font-display text-xs uppercase tracking-[0.4em] text-brand-cyan">
                 Quem Somos
               </motion.p>
               <h2 className="font-display text-4xl font-bold leading-[1.05] tracking-tight text-white md:text-6xl">
                 <ScrambleText text="A Tropa de Elite da Engenharia." whenInView duration={1600} delay={150} />
               </h2>
-              <motion.p variants={maskIn} className="mt-8 text-base leading-relaxed text-zinc-300 md:text-lg">
+              <motion.p variants={reveal} className="mt-8 text-base leading-relaxed text-zinc-300 md:text-lg">
                 Não somos uma agência tradicional de desenvolvimento. Somos engenheiros forjados na
                 trincheira de sistemas críticos, agora armados com Agentes de Inteligência Artificial
                 para multiplicar velocidade sem sacrificar segurança — e transformar tecnologia em
                 resultado no seu caixa.
               </motion.p>
-              <motion.div variants={maskIn} className="mt-8 border-t border-white/10 pt-6">
+              <motion.div variants={reveal} className="mt-8 border-t border-white/10 pt-6">
                 <p className="font-display text-sm uppercase tracking-widest text-brand-cyan">
                   Você fala direto com o CTO
                 </p>
